@@ -1,0 +1,76 @@
+import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+
+/// Default Firebase configuration options for your app.
+///
+/// To configure,，请在 Firebase Console 中：
+/// 1. 创建项目
+/// 2. 添加 Web 应用
+/// 3. 复制 firebaseConfig 对象
+class DefaultFirebaseOptions {
+  static FirebaseOptions get currentPlatform {
+    if (kIsWeb) {
+      return web;
+    }
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return android;
+      case TargetPlatform.iOS:
+        return ios;
+      case TargetPlatform.macOS:
+        return macos;
+      case TargetPlatform.windows:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for windows - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
+      case TargetPlatform.linux:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for linux - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
+      default:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions are not supported for this platform.',
+        );
+    }
+  }
+
+  // ====== 请在这里填写您的 Firebase 配置 ======
+  // 从 Firebase Console -> 项目设置 -> 您的应用 -> firebaseConfig
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: "YOUR_API_KEY",
+    appId: "YOUR_APP_ID",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    projectId: "YOUR_PROJECT_ID",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: "YOUR_API_KEY",
+    appId: "YOUR_APP_ID",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: "YOUR_API_KEY",
+    appId: "YOUR_APP_ID",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    iosBundleId: "com.example.billeterieApp",
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: "YOUR_API_KEY",
+    appId: "YOUR_APP_ID",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    iosBundleId: "com.example.billeterieApp",
+  );
+}
