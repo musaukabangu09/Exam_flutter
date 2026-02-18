@@ -52,7 +52,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF6C63FF).withOpacity(0.1),
+                            color: const Color(0xFF6C63FF).withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
@@ -293,6 +293,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
     }
 
     final userId = authController.user!.id;
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
 
     final reservationId = await reservationController.createReservation(
       eventId: widget.event.id,
@@ -302,12 +303,21 @@ class _ReservationScreenState extends State<ReservationScreen> {
     );
 
     if (reservationId != null && mounted) {
-      AppSnackbar.showSuccess(context, 'Réservation confirmée !');
+      scaffoldMessenger.showSnackBar(
+        const SnackBar(
+          content: Text('Réservation confirmée !'),
+          backgroundColor: Colors.green,
+        ),
+      );
       Navigator.pop(context);
     } else if (mounted) {
-      AppSnackbar.showError(
-        context,
-        reservationController.errorMessage ?? 'Erreur lors de la réservation',
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            reservationController.errorMessage ?? 'Erreur lors de la réservation',
+          ),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }

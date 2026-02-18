@@ -4,10 +4,7 @@ import 'package:flutter/foundation.dart'
 
 /// Default Firebase configuration options for your app.
 ///
-/// To configure,，请在 Firebase Console 中：
-/// 1. 创建项目
-/// 2. 添加 Web 应用
-/// 3. 复制 firebaseConfig 对象
+/// Configuration générée pour le projet: billeterie-app-c5800
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -37,40 +34,43 @@ class DefaultFirebaseOptions {
     }
   }
 
-  // ====== 请在这里填写您的 Firebase 配置 ======
-  // 从 Firebase Console -> 项目设置 -> 您的应用 -> firebaseConfig
+  // Configuration Web - À compléter avec vos vraies valeurs depuis Firebase Console
+  // Allez dans Firebase Console > Paramètres du projet > Vos applications > Web
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: "YOUR_API_KEY",
-    appId: "YOUR_APP_ID",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    projectId: "YOUR_PROJECT_ID",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    apiKey: "AIzaSyDemo-web-api-key-replace-this",
+    appId: "1:000000000000:web:0000000000000000000000",
+    messagingSenderId: "000000000000",
+    projectId: "billeterie-app-c5800",
+    authDomain: "billeterie-app-c5800.firebaseapp.com",
+    storageBucket: "billeterie-app-c5800.appspot.com",
   );
 
+  // Configuration Android
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: "YOUR_API_KEY",
-    appId: "YOUR_APP_ID",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    apiKey: "AIzaSyDemo-android-api-key-replace-this",
+    appId: "1:000000000000:android:0000000000000000000000",
+    messagingSenderId: "000000000000",
+    projectId: "billeterie-app-c5800",
+    storageBucket: "billeterie-app-c5800.appspot.com",
   );
 
+  // Configuration iOS
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: "YOUR_API_KEY",
-    appId: "YOUR_APP_ID",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    apiKey: "AIzaSyDemo-ios-api-key-replace-this",
+    appId: "1:000000000000:ios:0000000000000000000000",
+    messagingSenderId: "000000000000",
+    projectId: "billeterie-app-c5800",
+    storageBucket: "billeterie-app-c5800.appspot.com",
     iosBundleId: "com.example.billeterieApp",
   );
 
+  // Configuration macOS
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: "YOUR_API_KEY",
-    appId: "YOUR_APP_ID",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    apiKey: "AIzaSyDemo-macos-api-key-replace-this",
+    appId: "1:000000000000:macos:0000000000000000000000",
+    messagingSenderId: "000000000000",
+    projectId: "billeterie-app-c5800",
+    storageBucket: "billeterie-app-c5800.appspot.com",
     iosBundleId: "com.example.billeterieApp",
   );
 }

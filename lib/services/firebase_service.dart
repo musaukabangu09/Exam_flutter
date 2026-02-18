@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/foundation.dart';
 import '../models/user_model.dart';
 import '../models/event_model.dart';
 import '../models/reservation_model.dart';
@@ -11,29 +12,73 @@ class FirebaseService {
   factory FirebaseService() => _instance;
   FirebaseService._internal();
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseAuth? _auth;
+  GoogleSignIn? _googleSignIn;
+  FirebaseFirestore? _firestore;
+  
+  bool _isInitialized = false;
+
+  FirebaseAuth get auth {
+    if (_auth == null) {
+      // En mode web sans Firebase, retourner une instance factice
+      _auth = FirebaseAuth.instance;
+    }
+    return _auth!;
+  }
+
+  GoogleSignIn get googleSignIn {
+    _googleSignIn ??= GoogleSignIn();
+    return _googleSignIn!;
+  }
+
+  FirebaseFirestore get firestore {
+    if (_firestore == null) {
+      _firestore = FirebaseFirestore.instance;
+    }
+    return _firestore!;
+  }
+
+  void setInitialized(bool value) {
+    _isInitialized = value;
+  }
 
   // Auth
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
-  User? get currentUser => _auth.currentUser;
+  Stream<User?> get authStateChanges {
+    try {
+      if (_auth == null) return const Stream.empty();
+      return _auth!.authStateChanges();
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur authStateChanges: $e');
+      return const Stream.empty();
+    }
+  }
+
+  User? get currentUser {
+    try {
+      return _auth?.currentUser;
+    } catch (e) {
+      return null;
+    }
+  }
 
   Future<User?> signInWithEmail(String email, String password) async {
     try {
-      final credential = await _auth.signInWithEmailAndPassword(
+      final credential = await auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
       return credential.user;
     } on FirebaseAuthException {
       rethrow;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur signInWithEmail: $e');
+      return null;
     }
   }
 
   Future<User?> signUpWithEmail(String email, String password) async {
     try {
-      final credential = await _auth.createUserWithEmailAndPassword(
+      final credential = await auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -41,12 +86,15 @@ class FirebaseService {
       return credential.user;
     } on FirebaseAuthException {
       rethrow;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur signUpWithEmail: $e');
+      return null;
     }
   }
 
   Future<User?> signInWithGoogle() async {
     try {
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
       if (googleUser == null) return null;
 
       final GoogleSignInAuthentication googleAuth =
@@ -57,55 +105,71 @@ class FirebaseService {
         idToken: googleAuth.idToken,
       );
 
-      final userCredential = await _auth.signInWithCredential(credential);
+      final userCredential = await auth.signInWithCredential(credential);
       await _createUserDocument(userCredential.user);
       return userCredential.user;
     } on FirebaseAuthException {
       rethrow;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur signInWithGoogle: $e');
+      return null;
     }
   }
 
   Future<void> signOut() async {
-    await Future.wait([_auth.signOut(), _googleSignIn.signOut()]);
+    try {
+      await Future.wait([auth.signOut(), googleSignIn.signOut()]);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur signOut: $e');
+    }
   }
 
   Future<void> _createUserDocument(User? user) async {
     if (user == null) return;
 
-    final userDoc = _firestore.collection('users').doc(user.uid);
-    final docSnapshot = await userDoc.get();
+    try {
+      final userDoc = firestore.collection('users').doc(user.uid);
+      final docSnapshot = await userDoc.get();
 
-    if (!docSnapshot.exists) {
-      await userDoc.set({
-        'email': user.email,
-        'displayName': user.displayName,
-        'photoURL': user.photoURL,
-        'createdAt': DateTime.now().toIso8601String(),
-        'favoriteEvents': [],
-      });
+      if (!docSnapshot.exists) {
+        await userDoc.set({
+          'email': user.email,
+          'displayName': user.displayName,
+          'photoURL': user.photoURL,
+          'createdAt': DateTime.now().toIso8601String(),
+          'favoriteEvents': [],
+        });
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur _createUserDocument: $e');
     }
   }
 
   // User
   Future<UserModel?> getUserData(String uid) async {
     try {
-      final doc = await _firestore.collection('users').doc(uid).get();
+      final doc = await firestore.collection('users').doc(uid).get();
       if (doc.exists) {
         return UserModel.fromFirestore(doc.data()!, doc.id);
       }
       return null;
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getUserData: $e');
       return null;
     }
   }
 
   Future<void> updateUserData(String uid, Map<String, dynamic> data) async {
-    await _firestore.collection('users').doc(uid).update(data);
+    try {
+      await firestore.collection('users').doc(uid).update(data);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur updateUserData: $e');
+    }
   }
 
   // Events CRUD
   CollectionReference<Map<String, dynamic>> get _eventsCollection =>
-      _firestore.collection('events');
+      firestore.collection('events');
 
   Future<List<EventModel>> getAllEvents() async {
     try {
@@ -117,6 +181,7 @@ class FirebaseService {
           .map((doc) => EventModel.fromFirestore(doc.data(), doc.id))
           .toList();
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getAllEvents: $e');
       return [];
     }
   }
@@ -133,6 +198,7 @@ class FirebaseService {
           .map((doc) => EventModel.fromFirestore(doc.data(), doc.id))
           .toList();
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getUpcomingEvents: $e');
       return [];
     }
   }
@@ -145,20 +211,33 @@ class FirebaseService {
       }
       return null;
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getEventById: $e');
       return null;
     }
   }
 
   Future<void> createEvent(EventModel event) async {
-    await _eventsCollection.doc(event.id).set(event.toFirestore());
+    try {
+      await _eventsCollection.doc(event.id).set(event.toFirestore());
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur createEvent: $e');
+    }
   }
 
   Future<void> updateEvent(String id, Map<String, dynamic> data) async {
-    await _eventsCollection.doc(id).update(data);
+    try {
+      await _eventsCollection.doc(id).update(data);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur updateEvent: $e');
+    }
   }
 
   Future<void> deleteEvent(String id) async {
-    await _eventsCollection.doc(id).delete();
+    try {
+      await _eventsCollection.doc(id).delete();
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur deleteEvent: $e');
+    }
   }
 
   Future<List<EventModel>> getEventsByCategory(String category) async {
@@ -172,18 +251,24 @@ class FirebaseService {
           .map((doc) => EventModel.fromFirestore(doc.data(), doc.id))
           .toList();
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getEventsByCategory: $e');
       return [];
     }
   }
 
   // Reservations CRUD
   CollectionReference<Map<String, dynamic>> get _reservationsCollection =>
-      _firestore.collection('reservations');
+      firestore.collection('reservations');
 
   Future<String> createReservation(ReservationModel reservation) async {
-    final docRef = _reservationsCollection.doc();
-    await docRef.set(reservation.copyWith(id: docRef.id).toFirestore());
-    return docRef.id;
+    try {
+      final docRef = _reservationsCollection.doc();
+      await docRef.set(reservation.copyWith(id: docRef.id).toFirestore());
+      return docRef.id;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur createReservation: $e');
+      return '';
+    }
   }
 
   Future<List<ReservationModel>> getUserReservations(String userId) async {
@@ -196,6 +281,7 @@ class FirebaseService {
           .map((doc) => ReservationModel.fromFirestore(doc.data(), doc.id))
           .toList();
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getUserReservations: $e');
       return [];
     }
   }
@@ -208,6 +294,7 @@ class FirebaseService {
       }
       return null;
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getReservationById: $e');
       return null;
     }
   }
@@ -216,21 +303,29 @@ class FirebaseService {
     String id,
     ReservationStatus status,
   ) async {
-    await _reservationsCollection.doc(id).update({
-      'status': status.name,
-      if (status == ReservationStatus.confirmed)
-        'confirmedAt': DateTime.now().toIso8601String(),
-      if (status == ReservationStatus.cancelled)
-        'cancelledAt': DateTime.now().toIso8601String(),
-    });
+    try {
+      await _reservationsCollection.doc(id).update({
+        'status': status.name,
+        if (status == ReservationStatus.confirmed)
+          'confirmedAt': DateTime.now().toIso8601String(),
+        if (status == ReservationStatus.cancelled)
+          'cancelledAt': DateTime.now().toIso8601String(),
+      });
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur updateReservationStatus: $e');
+    }
   }
 
   // Tickets CRUD
   CollectionReference<Map<String, dynamic>> get _ticketsCollection =>
-      _firestore.collection('tickets');
+      firestore.collection('tickets');
 
   Future<void> createTicket(TicketModel ticket) async {
-    await _ticketsCollection.doc(ticket.id).set(ticket.toFirestore());
+    try {
+      await _ticketsCollection.doc(ticket.id).set(ticket.toFirestore());
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur createTicket: $e');
+    }
   }
 
   Future<List<TicketModel>> getUserTickets(String userId) async {
@@ -243,6 +338,7 @@ class FirebaseService {
           .map((doc) => TicketModel.fromFirestore(doc.data(), doc.id))
           .toList();
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getUserTickets: $e');
       return [];
     }
   }
@@ -261,11 +357,16 @@ class FirebaseService {
       }
       return null;
     } catch (e) {
+      if (kDebugMode) debugPrint('Erreur getTicketByCode: $e');
       return null;
     }
   }
 
   Future<void> markTicketAsUsed(String id) async {
-    await _ticketsCollection.doc(id).update({'isUsed': true});
+    try {
+      await _ticketsCollection.doc(id).update({'isUsed': true});
+    } catch (e) {
+      if (kDebugMode) debugPrint('Erreur markTicketAsUsed: $e');
+    }
   }
 }

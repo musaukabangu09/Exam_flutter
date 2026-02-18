@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/event_controller.dart';
+import '../models/user_model.dart';
 import '../widgets/snackbar_widget.dart';
 import '../widgets/dialog_widget.dart';
 import 'login_screen.dart';
@@ -53,9 +54,7 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                               )
                             : Text(
-                                user?.displayName?.substring(0, 1).toUpperCase() ?? 
-                                user?.email.substring(0, 1).toUpperCase() ?? 
-                                'U',
+                                _getUserInitial(user),
                                 style: const TextStyle(
                                   fontSize: 36,
                                   fontWeight: FontWeight.bold,
@@ -119,7 +118,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 // Import events button
-                Container(
+                SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () async {
@@ -206,6 +205,18 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
+String _getUserInitial(UserModel? user) {
+  if (user == null) return 'U';
+  final name = user.displayName;
+  if (name != null && name.isNotEmpty) {
+    return name.substring(0, 1).toUpperCase();
+  }
+  if (user.email.isNotEmpty) {
+    return user.email.substring(0, 1).toUpperCase();
+  }
+  return 'U';
+}
+
 class _MenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -226,7 +237,7 @@ class _MenuItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -236,7 +247,7 @@ class _MenuItem extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFF6C63FF).withOpacity(0.1),
+            color: const Color(0xFF6C63FF).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: const Color(0xFF6C63FF)),

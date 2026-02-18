@@ -7,11 +7,7 @@ class EventCard extends StatelessWidget {
   final EventModel event;
   final VoidCallback onTap;
 
-  const EventCard({
-    super.key,
-    required this.event,
-    required this.onTap,
-  });
+  const EventCard({super.key, required this.event, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +20,7 @@ class EventCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -35,7 +31,9 @@ class EventCard extends StatelessWidget {
           children: [
             // Image
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
               child: CachedNetworkImage(
                 imageUrl: event.imageUrl,
                 height: 160,
@@ -46,7 +44,9 @@ class EventCard extends StatelessWidget {
                   color: Colors.grey[200],
                   child: const Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6C63FF)),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Color(0xFF6C63FF),
+                      ),
                     ),
                   ),
                 ),
@@ -65,9 +65,12 @@ class EventCard extends StatelessWidget {
                 children: [
                   // Category badge
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6C63FF).withOpacity(0.1),
+                      color: const Color(0xFF6C63FF).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -101,11 +104,11 @@ class EventCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        DateFormat('dd MMM yyyy - HH:mm', 'fr_FR').format(event.date),
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 13,
-                        ),
+                        DateFormat(
+                          'dd MMM yyyy - HH:mm',
+                          'fr_FR',
+                        ).format(event.date),
+                        style: TextStyle(color: Colors.grey[600], fontSize: 13),
                       ),
                     ],
                   ),
@@ -151,8 +154,8 @@ class EventCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: event.isAvailable
-                              ? Colors.green.withOpacity(0.1)
-                              : Colors.red.withOpacity(0.1),
+                              ? Colors.green.withValues(alpha: 0.1)
+                              : Colors.red.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -160,7 +163,9 @@ class EventCard extends StatelessWidget {
                               ? '${event.availableSeats} places'
                               : 'Complet',
                           style: TextStyle(
-                            color: event.isAvailable ? Colors.green : Colors.red,
+                            color: event.isAvailable
+                                ? Colors.green
+                                : Colors.red,
                             fontWeight: FontWeight.w600,
                             fontSize: 13,
                           ),

@@ -4,6 +4,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/reservation_controller.dart';
 import '../controllers/event_controller.dart';
 import '../models/event_model.dart';
+import '../models/reservation_model.dart';
 import '../widgets/ticket_card.dart';
 import '../widgets/loading_widget.dart';
 
@@ -208,7 +209,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen>
 }
 
 class _ReservationCard extends StatelessWidget {
-  final dynamic reservation;
+  final ReservationModel reservation;
   final EventModel event;
 
   const _ReservationCard({
@@ -226,7 +227,7 @@ class _ReservationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -255,7 +256,7 @@ class _ReservationCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: _getStatusColor(reservation.status).withOpacity(0.1),
+                  color: _getStatusColor(reservation.status).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -303,7 +304,7 @@ class _ReservationCard extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(dynamic status) {
+  Color _getStatusColor(ReservationStatus status) {
     switch (status.name) {
       case 'confirmed':
         return Colors.green;
@@ -316,7 +317,7 @@ class _ReservationCard extends StatelessWidget {
     }
   }
 
-  String _getStatusText(dynamic status) {
+  String _getStatusText(ReservationStatus status) {
     switch (status.name) {
       case 'confirmed':
         return 'Confirmée';

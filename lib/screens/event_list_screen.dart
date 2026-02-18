@@ -86,7 +86,7 @@ class _EventListScreenState extends State<EventListScreen> {
                         onSelected: (selected) {
                           eventController.filterByCategory(category);
                         },
-                        selectedColor: const Color(0xFF6C63FF).withOpacity(0.2),
+                        selectedColor: const Color(0xFF6C63FF).withValues(alpha: 0.2),
                         checkmarkColor: const Color(0xFF6C63FF),
                         labelStyle: TextStyle(
                           color: isSelected
